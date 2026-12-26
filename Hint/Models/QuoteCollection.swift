@@ -20,7 +20,7 @@ enum QuoteType: String {
                 self = new
             } else {
                 self = .hints
-                NSLog("failed loading quotes from saved value: \(saved), defaulting to: \(self)")
+                NSLog("failed loading quotes from saved value: \(saved!), defaulting to: \(self)")
             }
         }
     }
@@ -47,7 +47,7 @@ class QuoteCollection {
         
         // load csv from resource file.
         guard let path = Bundle.main.path(forResource: type.rawValue, ofType: "csv"),
-            let contents = try? String(contentsOfFile: path) else {
+            let contents = try? String(contentsOfFile: path, encoding: .utf8) else {
                 NSLog("failed loading quotes, type: \(type)")
                 return nil
         }
@@ -114,21 +114,5 @@ class QuoteCollection {
         
         readOrder = originalOrder
         DLog("unShuffled quotes, cursor: \(cursor)")
-    }
-}
-
-extension Array {
-    
-    func shuffled() -> [Array.Element] {
-        
-        var shuffled = self
-        for i in 0 ..< (count - 1) {
-            let j = Int(arc4random_uniform(UInt32(count - i))) + i
-            if i != j {
-                swap(&shuffled[i], &shuffled[j])
-            }
-        }
-        
-        return shuffled
     }
 }

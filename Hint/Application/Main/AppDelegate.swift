@@ -11,8 +11,8 @@
     import ServiceManagement
     
     
-    @NSApplicationMain
-    class AppDelegate: NSObject, NSApplicationDelegate {
+    @main
+    class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         
         @IBOutlet var statusMenu: NSMenu!
         @IBOutlet var debugMenu: NSMenuItem!
@@ -20,8 +20,8 @@
         var aboutWindowController: NSWindowController!
         var notificationWindowController: NotificationWindowController!
         
-        let statusItem = NSStatusBar.system().statusItem(withLength: NSSquareStatusItemLength)
-        let settings = Settings(UserDefaults())
+        let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        let settings = Settings(.standard)
         let scheduler = Scheduler()
         
         var quotes: QuoteCollection!
@@ -31,19 +31,16 @@
         
         func applicationDidFinishLaunching(_ aNotification: Notification) {
             
-            statusItem.button?.image = NSImage(named: "MenuBarIcon")
-            statusItem.menu = statusMenu!
-            
             let sb = NSStoryboard(name: "Main", bundle: nil)
             aboutWindowController = sb.instantiateController(withIdentifier: "AboutWindow") as! NSWindowController
             notificationWindowController = sb.instantiateController(withIdentifier: "NotificationWindow") as! NotificationWindowController
             
-            #if DEBUG
-                debugMenu.isHidden = false
-            #endif
-            
             loadText(settings.quoteType)
             loadSound(settings.soundType)
+
+            configureStatusMenu()
+            statusItem.button?.image = NSImage(named: "MenuBarIcon")
+            statusItem.menu = statusMenu
             
             scheduler.schedule(settings.interval, block: self.notify)
         }
@@ -55,12 +52,16 @@
         }
         
         @IBAction func actionAbout(_ sender: NSMenuItem) {
-            NSApplication.shared().activate(ignoringOtherApps: true)
+            NSApplication.shared.activate(ignoringOtherApps: true)
             aboutWindowController.showWindow(nil)
         }
         
         @IBAction func actionChangeInterval(_ sender: NSMenuItem) {
             changeInterval(sender.tag)
+        }
+
+        @objc private func actionChangeDisplayDuration(_ sender: NSMenuItem) {
+            settings.displayDuration = sender.tag
         }
         
         @IBAction func actionPause(_ sender: NSMenuItem) {
@@ -90,30 +91,55 @@
         }
         
         @IBAction func actionQuit(_ sender: AnyObject) {
-            NSApplication.shared().terminate(self)
+            NSApplication.shared.terminate(self)
         }
         
         /* Menu */
         
-        override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        private func configureStatusMenu() {
+            // Promote the storyboard's debug-only preview to a regular menu item.
+            debugMenu.submenu = nil
+            debugMenu.title = "Show Hint Now"
+            debugMenu.target = self
+            debugMenu.action = #selector(actionDebugNotifyNow)
+            debugMenu.isHidden = false
+
+            let menu = NSMenu(title: "Display Duration")
+            for seconds in Settings.displayDurations {
+                let title = seconds == 0 ? "Until Clicked" : "\(seconds) Seconds"
+                let item = menu.addItem(withTitle: title, action: #selector(actionChangeDisplayDuration), keyEquivalent: "")
+                item.target = self
+                item.tag = seconds
+            }
+            let index = statusMenu.indexOfItem(withTitle: "Interval") + 1
+            statusMenu.insertItem(withTitle: menu.title, action: nil, keyEquivalent: "", at: index).submenu = menu
+        }
+
+        func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
             
-            if menuItem.action == #selector(self.actionChangeInterval) {
-                menuItem.state = menuItem.tag == settings.interval ? 1 : 0
+            if menuItem.action == #selector(self.actionDebugNotifyNow) {
+                return quotes != nil && !notificationWindowController.animating
+
+            } else if menuItem.action == #selector(self.actionChangeInterval) {
+                menuItem.state = menuItem.tag == settings.interval ? .on : .off
+
+            } else if menuItem.action == #selector(self.actionChangeDisplayDuration) {
+                menuItem.state = menuItem.tag == settings.displayDuration ? .on : .off
                 
             } else if menuItem.action == #selector(self.actionShuffle) {
-                menuItem.state = settings.shuffle ? 1 : 0
+                menuItem.state = settings.shuffle ? .on : .off
                 
             } else if menuItem.action == #selector(self.actionChangeText) {
-                menuItem.state = settings.quoteType.tag() == menuItem.tag ? 1 : 0
+                menuItem.state = settings.quoteType.tag() == menuItem.tag ? .on : .off
                 
             } else if menuItem.action == #selector(self.actionChangeSound) {
-                menuItem.state = settings.soundType.tag() == menuItem.tag ? 1 : 0
+                menuItem.state = settings.soundType.tag() == menuItem.tag ? .on : .off
                 
             } else if menuItem.action == #selector(self.actionChangeAutoLaunch) {
-                menuItem.state = settings.autoLaunch ? 1 : 0
+                menuItem.state = settings.autoLaunch ? .on : .off
                 
             } else if menuItem.action == #selector(self.actionPause) {
-                menuItem.state = scheduler.paused && menuItem.tag == settings.pauseInterval ? 1 : 0
+                menuItem.state = scheduler.paused && menuItem.tag == settings.pauseInterval ? .on : .off
                 
             } else if menuItem.action == #selector(self.actionResume) {
                 return scheduler.paused
@@ -178,7 +204,8 @@
         }
         
         func notify() {
-            notificationWindowController.showWindowWithText(nil, quote: quotes.next())
+            guard !notificationWindowController.animating, let quotes = quotes else { return }
+            notificationWindowController.showWindowWithText(nil, quote: quotes.next(), duration: settings.displayDuration)
             self.sound?.stop()
             self.sound?.play()
         }

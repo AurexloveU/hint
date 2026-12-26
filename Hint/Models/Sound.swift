@@ -23,7 +23,7 @@ enum SoundType: String {
                 self = new
             } else {
                 self = .silent
-                NSLog("failed loading sound from saved value: \(saved), defaulting to \(self)")
+                NSLog("failed loading sound from saved value: \(saved!), defaulting to \(self)")
             }
         }
     }

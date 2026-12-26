@@ -20,12 +20,12 @@ class NotificationViewController: NSViewController {
     @IBOutlet var rightQuoteScrollView: NSScrollView!
     @IBOutlet var leftQuoteScrollView: NSScrollView!
     
-    let quoteTextFont = NSFont(name: "Georgia", size: 14)!
+    let quoteTextFont = NSFont(name: "Georgia", size: 14) ?? NSFont.systemFont(ofSize: 14)
     let quoteTextColor = NSColor(red: 246/255, green: 246/255, blue: 246/255, alpha: 1.0)
     let quoteTextLineHeight: CGFloat = 19
     let quoteTextHeightPadding: CGFloat = 7
     
-    let quoteSourceFont = NSFont(name: "Georgia Italic", size: 14)!
+    let quoteSourceFont = NSFont(name: "Georgia-Italic", size: 14) ?? NSFont.systemFont(ofSize: 14)
     let quoteSourceColor = NSColor(red: 228/255, green: 228/255, blue: 228/255, alpha: 1.0)
     let quoteSourceHeightPadding: CGFloat = 5
     
@@ -34,6 +34,13 @@ class NotificationViewController: NSViewController {
     let leftQuotationMarkXOffset: CGFloat = 0
     let leftQuotationMarkYOffset: CGFloat = -25
     
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        for case let scrollView as NSScrollView in view.subviews {
+            scrollView.drawsBackground = false
+        }
+    }
+
     func setQuote(_ quote: Quote) {
         
         setQuoteText(quote.text)
@@ -49,10 +56,10 @@ class NotificationViewController: NSViewController {
         style.maximumLineHeight = quoteTextLineHeight
 
         let attr = NSAttributedString(string: string, attributes: [
-            NSForegroundColorAttributeName: quoteTextColor,
-            NSFontAttributeName: quoteTextFont,
-            NSParagraphStyleAttributeName: style,
-            NSKernAttributeName: 0.05
+            .foregroundColor: quoteTextColor,
+            .font: quoteTextFont,
+            .paragraphStyle: style,
+            .kern: 0.05
         ])
         
         textView.textStorage?.mutableString.setString("")
@@ -65,9 +72,9 @@ class NotificationViewController: NSViewController {
         style.alignment = .right
         
         let attr = NSAttributedString(string: "— " + string, attributes: [
-            NSForegroundColorAttributeName: quoteSourceColor,
-            NSFontAttributeName: quoteSourceFont,
-            NSParagraphStyleAttributeName: style
+            .foregroundColor: quoteSourceColor,
+            .font: quoteSourceFont,
+            .paragraphStyle: style
         ])
         
         self.sourceView.textStorage?.mutableString.setString("")

@@ -16,14 +16,14 @@ class LinkButton: NSButton {
     }
     
     override func resetCursorRects() {
-        addCursorRect(bounds, cursor: NSCursor.pointingHand())
+        addCursorRect(bounds, cursor: NSCursor.pointingHand)
     }
     
     func getAttributedTitle(_ string: String) -> NSAttributedString {
         return NSAttributedString(string: string, attributes: [
-            NSForegroundColorAttributeName: NSColor.blue,
-            NSUnderlineStyleAttributeName: 1,
-            NSFontAttributeName: NSFont(name: "Helvetica Neue", size: 13)!
+            .foregroundColor: NSColor.blue,
+            .underlineStyle: 1,
+            .font: NSFont(name: "Helvetica Neue", size: 13)!
         ])
     }
 }

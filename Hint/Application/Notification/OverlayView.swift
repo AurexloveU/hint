@@ -10,7 +10,11 @@ import Cocoa
 
 
 class OverlayView: NSView {
-    
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        return true
+    }
+
     override func mouseDown(with event: NSEvent) {
         (window?.windowController as? NotificationWindowController)?.dismiss()
     }

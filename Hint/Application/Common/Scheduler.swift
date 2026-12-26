@@ -57,12 +57,12 @@ class Scheduler: NSObject {
         DLog("paused for \(seconds!)s")
     }
     
-    func resume() {
+    @objc func resume() {
         paused = false
         DLog("resumed")
     }
     
-    func tick() {
+    @objc func tick() {
         
         if paused {
             return

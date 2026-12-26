@@ -14,7 +14,7 @@ class AboutView: NSView {
     @IBOutlet var versionField: NSTextField!
     
     @IBAction func actionClickLink(_ sender: NSButton) {
-        NSWorkspace.shared().open(Constants.sourceURL)
+        NSWorkspace.shared.open(Constants.sourceURL)
     }
     
     override func viewWillDraw() {

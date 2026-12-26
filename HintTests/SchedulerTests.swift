@@ -20,6 +20,8 @@ class SchedulerTests: XCTestCase {
     }
     
     override func tearDown() {
+        scheduler.timer?.invalidate()
+        scheduler.pauseTimer?.invalidate()
         super.tearDown()
     }
     

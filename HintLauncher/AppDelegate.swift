@@ -9,12 +9,12 @@
 import Cocoa
 import Foundation
 
-@NSApplicationMain
+@main
 class AppDelegate: NSObject, NSApplicationDelegate {
     
     func applicationDidFinishLaunching(_ aNotification: Notification) {
     
-        let applications = NSWorkspace.shared().runningApplications
+        let applications = NSWorkspace.shared.runningApplications
         let running = applications.filter({$0.bundleIdentifier == "com.crsmithdev.Hint"}).count > 0
         
         if !running {
@@ -28,7 +28,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             components.append("Hint")
             
             let appPath = NSString.path(withComponents: components)
-            NSWorkspace.shared().launchApplication(appPath)
+            NSWorkspace.shared.launchApplication(appPath)
         }
 
         NSApp.terminate(nil)
